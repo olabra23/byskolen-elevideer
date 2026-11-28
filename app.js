@@ -19,7 +19,6 @@ const formMessage = document.querySelector('#form-message');
 const submitButton = document.querySelector('#submit-button');
 const sortSelect = document.querySelector('#sort-select');
 let allIdeas = [];
-let activeTopic = 'Alle';
 let db;
 let auth;
 let currentUser;
@@ -41,22 +40,21 @@ function niceDate(value){
   return new Intl.DateTimeFormat('no-NO',{day:'numeric',month:'short'}).format(date);
 }
 function render(){
-  const sorted=[...allIdeas].filter(x=>activeTopic==='Alle'||x.category===activeTopic);
+  const sorted=[...allIdeas];
   sorted.sort(sortSelect.value==='newest'?(a,b)=>b.createdAt-a.createdAt:(a,b)=>(b.upVotes-b.downVotes)-(a.upVotes-a.downVotes));
   grid.innerHTML='';
   sorted.forEach(idea=>{
     const card=document.createElement('article');card.className='idea-card-item';
-    const category=document.createElement('div');category.className='idea-category';category.textContent=idea.category;
     const title=document.createElement('h3');title.textContent=idea.title;
     const desc=document.createElement('p');desc.textContent=idea.description;
     const foot=document.createElement('div');foot.className='idea-card-foot';
     const date=document.createElement('span');date.className='idea-date';date.textContent=niceDate(idea.createdAt);
     const votes=document.createElement('div');votes.className='vote-group';
-    const up=document.createElement('button');up.className=`vote-button${idea.myVote==='up'?' voted':''}`;up.type='button';up.setAttribute('aria-label',`Stem opp, ${idea.upVotes} stemmer`);up.textContent=`↑ ${idea.upVotes}`;
-    const down=document.createElement('button');down.className=`vote-button down-vote${idea.myVote==='down'?' voted':''}`;down.type='button';down.setAttribute('aria-label',`Stem ned, ${idea.downVotes} stemmer`);down.textContent=`↓ ${idea.downVotes}`;
+    const up=document.createElement('button');up.className=`vote-button${idea.myVote==='up'?' voted':''}`;up.type='button';up.setAttribute('aria-label',`Stem opp, ${idea.upVotes} stemmer`);up.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg><span>${idea.upVotes}</span>`;
+    const down=document.createElement('button');down.className=`vote-button down-vote${idea.myVote==='down'?' voted':''}`;down.type='button';down.setAttribute('aria-label',`Stem ned, ${idea.downVotes} stemmer`);down.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg><span>${idea.downVotes}</span>`;
     up.addEventListener('click',()=>castVote(idea.id,'up'));
     down.addEventListener('click',()=>castVote(idea.id,'down'));
-    votes.append(up,down);foot.append(date,votes);card.append(category,title,desc,foot);grid.append(card);
+    votes.append(up,down);foot.append(date,votes);card.append(title,desc,foot);grid.append(card);
   });
   emptyState.hidden=sorted.length!==0;
   countLabel.textContent=`${allIdeas.length} ${allIdeas.length===1?'idé':'ideer'}`;
@@ -104,17 +102,15 @@ function subscribeToIdeas(){
 
 form.addEventListener('submit',async event=>{
   event.preventDefault();showMessage('');submitButton.disabled=true;submitButton.textContent='Sender …';
-  const title=form.elements.title.value.trim();const description=form.elements.description.value.trim();const category=form.elements.category.value;
-  if(!title||!description||!category){showMessage('Fyll ut alle feltene før du sender inn.',true);submitButton.disabled=false;submitButton.innerHTML='Send inn forslag <span>↗</span>';return;}
+  const title=form.elements.title.value.trim();const description=form.elements.description.value.trim();
+  if(!title||!description){showMessage('Fyll ut begge feltene før du sender inn.',true);submitButton.disabled=false;submitButton.innerHTML='Send inn forslag <span aria-hidden="true">↗</span>';return;}
   if(!db||!currentUser){showMessage('Nettsiden er i forhåndsvisning. Koble til Firebase for å sende inn forslag.',true);submitButton.disabled=false;submitButton.innerHTML='Send inn forslag <span>↗</span>';return;}
   try{
-    await addDoc(collection(db,'proposals'),{title,description,category,status:'pending',createdBy:currentUser.uid,createdAt:serverTimestamp()});
+    await addDoc(collection(db,'proposals'),{title,description,category:'Annet',status:'pending',createdBy:currentUser.uid,createdAt:serverTimestamp()});
     form.reset();showMessage('Takk! Forslaget er sendt til gjennomgang.');
   }catch(e){console.error(e);showMessage('Kunne ikke sende inn akkurat nå. Prøv igjen senere.',true);}
-  submitButton.disabled=false;submitButton.innerHTML='Send inn forslag <span>↗</span>';
+  submitButton.disabled=false;submitButton.innerHTML='Send inn forslag <span aria-hidden="true">↗</span>';
 });
-
-document.querySelectorAll('.topic-chip').forEach(chip=>chip.addEventListener('click',()=>{document.querySelector('.topic-chip.active')?.classList.remove('active');chip.classList.add('active');activeTopic=chip.dataset.topic;render();}));
 sortSelect.addEventListener('change',render);
 
 if(isConfigured()){
