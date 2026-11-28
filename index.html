@@ -4,91 +4,107 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#b51f2a" />
-    <meta name="description" content="Elevene kan påvirke hvordan vi har det på skolen. Del og stem på ideer." />
-    <title>Byskolen Elevløft — elevenes ideer</title>
+    <meta name="description" content="Del forslag til hva som kan bli bedre på skolen, og stem på ideene du mener er viktige." />
+    <title>Byskolen Elevløft — uoffisiell elevside</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=3" />
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="#top" aria-label="Byskolen Elevløft hjem">
-        <span class="brand-mark" aria-hidden="true"></span><span>Byskolen <strong>Elevløft</strong></span>
-      </a>
-      <nav aria-label="Hovedmeny">
-        <a href="#ideer">Se ideer</a>
-        <a href="#slik-funker-det">Slik fungerer det</a>
+      <div class="brand-group">
+        <a class="brand" href="#hjem" data-view-link="hjem" aria-label="Byskolen Elevløft, hjem">
+          <span class="brand-mark" aria-hidden="true"></span><span>Byskolen <strong>Elevløft</strong></span>
+        </a>
+        <span class="unofficial-tag">Uoffisiell nettside</span>
+      </div>
+      <nav class="main-nav" aria-label="Hovedmeny">
+        <a class="view-link" href="#hjem" data-view-link="hjem" aria-label="Hjem">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-7h6v7"/></svg><span>Hjem</span>
+        </a>
+        <a class="view-link" href="#ideer" data-view-link="ideer">Se alle ideer</a>
+        <a class="view-link" href="#send-inn" data-view-link="send-inn">Del din idé</a>
+        <a class="view-link" href="#slik-funker-det" data-view-link="slik-funker-det">Slik fungerer det</a>
       </nav>
-      <a class="nav-cta" href="#send-inn">Del din idé <span aria-hidden="true">↗</span></a>
     </header>
 
-    <main id="top">
-      <section class="hero">
+    <main id="app">
+      <section class="app-view home-view" id="hjem" data-view="hjem" aria-labelledby="home-title">
         <div class="hero-copy">
-          <div class="eyebrow">ELEVENES FORSLAG, SAMLET PÅ ETT STED</div>
-          <h1>Elevene kan påvirke hvordan vi har det på skolen. <span>Del din idé!</span></h1>
-          <p class="hero-lede">Har du et forslag som kan gjøre skolehverdagen bedre? Del det her, og stem på ideene du ønsker å løfte fram.</p>
-          <a class="primary-button" href="#send-inn">Jeg har en idé <span aria-hidden="true">↗</span></a>
-          <p class="hero-note">Små forslag kan gjøre en stor forskjell.</p>
+          <div class="eyebrow">ELEVENES FORSLAG</div>
+          <h1 id="home-title">Elevene kan påvirke hvordan vi har det på skolen. <span>Del din idé!</span></h1>
+          <p class="hero-lede">Del et forslag og stem på ideene du mener er viktige.</p>
+          <div class="home-actions">
+            <a class="primary-button" href="#ideer" data-view-link="ideer">Se alle ideer</a>
+            <a class="secondary-button" href="#send-inn" data-view-link="send-inn">Del din idé</a>
+          </div>
         </div>
         <div class="hero-art" aria-hidden="true">
           <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
           <div class="art-disc"></div>
-          <div class="idea-card card-back"><span class="card-label">EN IDÉ</span><span class="card-line"></span><span class="card-line short"></span></div>
-          <div class="idea-card card-front"><span class="card-label">ELEVENES STEMMER</span><strong>Vi løfter<br />ideene sammen.</strong><span class="card-accent"></span></div>
-          <div class="art-caption">Dine tanker<br />har en plass her.</div>
-          <div class="art-foot">IDEER · ENGASJEMENT · ENDRING</div>
+          <div class="idea-card card-back"><span class="card-label">ELEVFORSLAG</span><span class="card-line"></span><span class="card-line short"></span></div>
+          <div class="idea-card card-front"><span class="card-label">HVA VIL DU ENDRE?</span><span class="card-line"></span><span class="card-line short"></span><span class="card-accent"></span></div>
         </div>
       </section>
 
-      <section class="ticker" aria-label="Våre verdier"><div>GODE IDEER FORTJENER Å BLI HØRT <span aria-hidden="true"></span> SKOLEN ER VÅR FELLES HVERDAG <span aria-hidden="true"></span> SAMMEN KAN VI GJØRE EN FORSKJELL</div></section>
-
-      <section class="ideas-section" id="ideer">
+      <section class="app-view ideas-view" id="ideer" data-view="ideer" aria-labelledby="ideas-title" hidden>
         <div class="section-heading">
-          <div><div class="eyebrow muted-eyebrow">FRA ELEVER, TIL ELEVER</div><h2>Ideer på bordet<span class="period">.</span></h2></div>
+          <div><div class="eyebrow muted-eyebrow">FORSLAG FRA ELEVER</div><h1 id="ideas-title">Se alle ideer<span class="period">.</span></h1></div>
           <div class="sort-wrap"><label class="sort-label" for="sort-select">Sorter etter</label><select id="sort-select" aria-label="Sorter ideer"><option value="popular">Mest populære</option><option value="newest">Nyeste</option></select></div>
         </div>
         <div class="ideas-grid" id="ideas-grid" aria-live="polite"></div>
-        <div class="empty-state" id="empty-state" hidden><span class="empty-rule" aria-hidden="true"></span><h3>Her begynner det</h3><p>Ingen godkjente ideer ennå. Kanskje din blir den første?</p><a href="#send-inn">Del din idé <span aria-hidden="true">↗</span></a></div>
+        <div class="empty-state" id="empty-state" hidden><span class="empty-rule" aria-hidden="true"></span><h2>Ingen godkjente ideer ennå</h2><p>Du kan sende inn det første forslaget.</p><a class="secondary-button" href="#send-inn" data-view-link="send-inn">Del din idé</a></div>
         <p class="load-note" id="load-note">Kobler til idélisten …</p>
-        <div class="section-bottom"><span id="idea-count">0 ideer</span><span>Hver stemme teller</span></div>
+        <div class="section-bottom"><span id="idea-count">0 ideer</span><span>Stem på ideene du mener er viktige.</span></div>
       </section>
 
-      <section class="submit-section" id="send-inn">
-        <div class="submit-decoration" aria-hidden="true"></div>
-        <div class="submit-copy"><div class="eyebrow light-eyebrow">DIN TUR</div><h2>Hva ville gjort skolen <em>bedre?</em></h2><p>Ingen idé er for liten. Fortell hva du tenker — forslagene blir lest gjennom før de eventuelt vises for alle.</p><div class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.9 8.4 7 10 4.1-1.6 7-5.3 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Ikke skriv navn eller andre personlige opplysninger.</span></div></div>
-        <form class="idea-form" id="idea-form">
-          <label for="idea-title">Overskrift <span>maks 70 tegn</span></label>
-          <input id="idea-title" name="title" maxlength="70" placeholder="For eksempel: Flere sitteplasser ute" required />
-          <label for="idea-description">Fortell litt mer <span>maks 400 tegn</span></label>
-          <textarea id="idea-description" name="description" maxlength="400" rows="4" placeholder="Hva er ideen din, og hvordan kan den hjelpe?" required></textarea>
-          <button type="submit" class="submit-button" id="submit-button">Send inn forslag <span aria-hidden="true">↗</span></button>
-          <p class="form-message" id="form-message" role="status"></p>
-          <p class="form-footnote">Forslaget blir ikke synlig for andre før det er godkjent.</p>
-        </form>
+      <section class="app-view submit-view" id="send-inn" data-view="send-inn" aria-labelledby="submit-title" hidden>
+        <div class="submit-copy">
+          <div class="eyebrow light-eyebrow">DEL ET FORSLAG</div>
+          <h1 id="submit-title">Hva bør bli bedre på skolen?</h1>
+          <p>Forslagene blir gjennomgått før de eventuelt publiseres.</p>
+          <div class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.9 8.4 7 10 4.1-1.6 7-5.3 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Ikke skriv navn eller andre personlige opplysninger.</span></div>
+        </div>
+        <div class="form-area">
+          <form class="idea-form" id="idea-form">
+            <label for="idea-title">Overskrift <span>maks 70 tegn</span></label>
+            <input id="idea-title" name="title" maxlength="70" placeholder="For eksempel: Flere sitteplasser ute" required />
+            <label for="idea-description">Fortell litt mer <span>maks 400 tegn</span></label>
+            <textarea id="idea-description" name="description" maxlength="400" rows="4" placeholder="Hva er ideen din, og hvordan kan den hjelpe?" required></textarea>
+            <button type="submit" class="submit-button" id="submit-button">Send inn forslag</button>
+            <p class="form-message" id="form-message" role="status"></p>
+          </form>
+          <section class="success-panel" id="success-panel" aria-live="polite" hidden>
+            <span class="success-rule" aria-hidden="true"></span>
+            <h2>Forslaget ditt er sendt inn!</h2>
+            <h3>Dette skjer videre</h3>
+            <p>Forslaget blir gjennomgått. Hvis det godkjennes, vises det under «Se alle ideer».</p>
+            <a class="primary-button" href="#ideer" data-view-link="ideer">Se alle ideer</a>
+          </section>
+        </div>
       </section>
 
-      <section class="how-section" id="slik-funker-det">
-        <div class="eyebrow muted-eyebrow">ENKELT OG ÅPENT</div><h2>Slik fungerer det<span class="period">.</span></h2>
+      <section class="app-view how-view" id="slik-funker-det" data-view="slik-funker-det" aria-labelledby="how-title" hidden>
+        <div class="eyebrow muted-eyebrow">KORT FORTALT</div>
+        <h1 id="how-title">Slik fungerer det<span class="period">.</span></h1>
         <div class="steps">
-          <article><span class="step-number">01</span><h3>Del en tanke</h3><p>Skriv kort hva du ønsker å forbedre. Husk å ikke ta med navn eller private opplysninger.</p></article>
-          <article><span class="step-number">02</span><h3>Gi ideen en stemme</h3><p>Stem opp eller ned. Du kan endre stemmen din senere fra samme nettleser.</p></article>
-          <article><span class="step-number">03</span><h3>Se hva som får støtte</h3><p>Forslagene med mest støtte kommer øverst på listen.</p></article>
-          <article><span class="step-number">04</span><h3>Synliggjør ønskene</h3><p>Vi håper forslagene kan vise hva elevene ønsker at ledelsen vurderer. Jo flere som støtter en idé, desto tydeligere blir ønsket. Stemmen din teller.</p></article>
+          <article><span class="step-number">01</span><h2>Send inn et forslag</h2><p>Ikke skriv navn eller andre personlige opplysninger.</p></article>
+          <article><span class="step-number">02</span><h2>Stem på forslag</h2><p>Stem opp eller ned. Du kan endre stemmen din senere fra samme nettleser.</p></article>
+          <article><span class="step-number">03</span><h2>Se hva som får støtte</h2><p>Forslagene med mest støtte kommer øverst på listen.</p></article>
+          <article><span class="step-number">04</span><h2>Vis hva elevene ønsker</h2><p>Vi håper stemmene kan gjøre det tydeligere hvilke forslag elevene ønsker at ledelsen vurderer.</p></article>
         </div>
         <aside class="independence-note">
-          <h3>En uoffisiell elevside</h3>
-          <p>Denne nettsiden er laget av elever ved Oslo by steinerskole. Den er ikke laget av, godkjent av eller tilknyttet skolen på noen måte. For offisiell informasjon, besøk <a href="https://www.oslo-bysteinerskole.no/" target="_blank" rel="noopener noreferrer">Oslo by steinerskoles offisielle nettside</a>.</p>
+          <h2>Uoffisiell elevside</h2>
+          <p>Laget av elever. Nettsiden er ikke laget av eller i samarbeid med Oslo by steinerskole, og er ikke tilknyttet skolen. <a href="https://www.oslo-bysteinerskole.no/" target="_blank" rel="noopener noreferrer">Offisiell informasjon finner du på skolens nettside.</a></p>
         </aside>
       </section>
 
-      <footer>
-        <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"></span><span>Byskolen <strong>Elevløft</strong></span></a>
+      <footer class="site-footer">
+        <a class="footer-home" href="#hjem" data-view-link="hjem">Hjem</a>
         <span class="footer-disclaimer">Uoffisiell elevside · Ikke tilknyttet Oslo by steinerskole</span>
-        <a href="#top" class="back-top">Til toppen ↑</a>
       </footer>
     </main>
-    <script type="module" src="app.js"></script>
+    <script type="module" src="app.js?v=3"></script>
   </body>
 </html>
