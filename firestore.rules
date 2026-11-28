@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /proposals/{proposalId} {
+      // Alle kan lese forslag som er godkjent. Forslagsstillere er anonyme.
+      allow get, list: if resource.data.status == 'approved';
+      // Innloggede anonyme brukere kan bare sende forslag til gjennomgang.
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['title','description','category','status','createdBy','createdAt'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 70
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.description.size() <= 400
+        && request.resource.data.category in ['Skolemiljø','Mat og pause','Undervisning','Annet']
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdBy == request.auth.uid;
+      // Godkjenning og sletting gjøres manuelt av prosjekteieren i Firebase-konsollen.
+      allow update, delete: if false;
+
+      match /votes/{voterId} {
+        // Stemmer er bare tilgjengelige for publiserte forslag.
+        allow get, list: if get(/databases/$(database)/documents/proposals/$(proposalId)).data.status == 'approved';
+        allow create: if request.auth != null
+          && get(/databases/$(database)/documents/proposals/$(proposalId)).data.status == 'approved'
+          && request.auth.uid == voterId
+          && request.resource.data.keys().hasOnly(['direction','createdAt'])
+          && request.resource.data.direction in ['up','down'];
+        allow update: if request.auth != null
+          && get(/databases/$(database)/documents/proposals/$(proposalId)).data.status == 'approved'
+          && request.auth.uid == voterId
+          && request.resource.data.keys().hasOnly(['direction','createdAt'])
+          && request.resource.data.direction in ['up','down']
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if false;
+      }
+    }
+  }
+}
