@@ -65,6 +65,7 @@ function showMessage(text,error=false){formMessage.textContent=text;formMessage.
 const viewNames = new Set(['hjem', 'ideer', 'send-inn', 'slik-funker-det']);
 function showView(name, updateHash=true){
   const view = viewNames.has(name) ? name : 'hjem';
+  document.body.classList.toggle('is-home', view === 'hjem');
   document.querySelectorAll('.app-view').forEach(section => {
     section.hidden = section.dataset.view !== view;
   });
