@@ -2,14 +2,14 @@
 <html lang="no">
   <head>
     <meta charset="utf-8" />
-   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#b51f2a" />
     <meta name="description" content="Del forslag til hva som kan bli bedre på skolen, og stem på ideene du mener er viktige." />
     <title>Byskolen Elevideer — uoffisiell nettside</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=4.1" />
+    <link rel="stylesheet" href="styles.css?v=5" />
   </head>
   <body>
     <header class="topbar">
@@ -20,12 +20,18 @@
         <span class="unofficial-tag">Uoffisiell nettside</span>
       </div>
       <nav class="main-nav" aria-label="Hovedmeny">
-        <a class="view-link" href="#hjem" data-view-link="hjem" aria-label="Hjem">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-7h6v7"/></svg><span>Hjem</span>
+        <a class="view-link" href="#hjem" data-view-link="hjem" aria-label="Hjem" title="Hjem">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-7h6v7"/></svg><span class="nav-label">Hjem</span>
         </a>
-        <a class="view-link" href="#ideer" data-view-link="ideer">Se alle ideer</a>
-        <a class="view-link" href="#send-inn" data-view-link="send-inn">Del din idé</a>
-        <a class="view-link" href="#slik-funker-det" data-view-link="slik-funker-det">Slik fungerer det</a>
+        <a class="view-link" href="#ideer" data-view-link="ideer" aria-label="Se alle ideer" title="Se alle ideer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M8.6 14.5a7 7 0 1 1 6.8 0c-.8.6-1.3 1.5-1.4 2.5h-4c-.2-1-.7-1.9-1.4-2.5Z"/></svg><span class="nav-label">Se alle ideer</span>
+        </a>
+        <a class="view-link" href="#send-inn" data-view-link="send-inn" aria-label="Del din idé" title="Del din idé">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.4-.9L20 7.5 16.5 4 4.9 15.6 4 20Z"/></svg><span class="nav-label">Del din idé</span>
+        </a>
+        <a class="view-link" href="#slik-funker-det" data-view-link="slik-funker-det" aria-label="Slik fungerer det" title="Slik fungerer det">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.8 1.4-1.8 3M12 17.5h.01"/></svg><span class="nav-label">Slik fungerer det</span>
+        </a>
       </nav>
     </header>
 
@@ -51,11 +57,16 @@
 
       <section class="app-view ideas-view" id="ideer" data-view="ideer" aria-labelledby="ideas-title" hidden>
         <div class="section-heading">
-          <div><div class="eyebrow muted-eyebrow">FORSLAG FRA ELEVER</div><h1 id="ideas-title">Se alle ideer<span class="period">.</span></h1></div>
-          <div class="sort-wrap"><label class="sort-label" for="sort-select">Sorter etter</label><select id="sort-select" aria-label="Sorter ideer"><option value="popular">Mest populære</option><option value="newest">Nyeste</option></select></div>
+          <div><div class="eyebrow muted-eyebrow">FORSLAG FRA ELEVER</div><h1 id="ideas-title"><span id="ideas-title-text">Se alle ideer</span><span class="period">.</span></h1></div>
+          <div class="idea-tools">
+            <div class="sort-wrap"><label class="sort-label" for="sort-select">Sorter etter</label><select id="sort-select" aria-label="Sorter ideer"><option value="popular">Mest populære</option><option value="newest">Nyeste</option></select></div>
+            <button class="completed-toggle" id="completed-toggle" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span id="completed-toggle-label">Gjennomførte</span>
+            </button>
+          </div>
         </div>
         <div class="ideas-grid" id="ideas-grid" aria-live="polite"></div>
-        <div class="empty-state" id="empty-state" hidden><span class="empty-rule" aria-hidden="true"></span><h2>Ingen godkjente ideer ennå</h2><p>Du kan sende inn det første forslaget.</p><a class="secondary-button" href="#send-inn" data-view-link="send-inn">Del din idé</a></div>
+        <div class="empty-state" id="empty-state" hidden><span class="empty-rule" aria-hidden="true"></span><h2 id="empty-title">Ingen godkjente ideer ennå</h2><p id="empty-description">Du kan sende inn det første forslaget.</p><a class="secondary-button" id="empty-cta" href="#send-inn" data-view-link="send-inn">Del din idé</a></div>
         <p class="load-note" id="load-note">Kobler til idélisten …</p>
         <div class="section-bottom"><span id="idea-count">0 ideer</span><span>Stem på ideene du mener er viktige.</span></div>
       </section>
@@ -95,18 +106,18 @@
         <h1 id="how-title">Slik fungerer det<span class="period">.</span></h1>
         <div class="steps">
           <article><span class="step-number">01</span><h2>Send inn et forslag</h2><p>Ikke skriv navn eller andre personlige opplysninger. For eksempel kan du foreslå flere stoler i kantina.</p></article>
-          <article><span class="step-number">02</span><h2>Stem på forslag</h2><p>Stem på de ideene du liker best. DU kan også stemme ned på de innleggene du ikke liker.</p></article>
+          <article><span class="step-number">02</span><h2>Stem på forslag</h2><p>Stem på de ideene du liker best. Du kan også stemme ned på innlegg du ikke liker.</p></article>
           <article><span class="step-number">03</span><h2>Se hva som får støtte</h2><p>Forslagene med mest støtte kommer øverst på listen.</p></article>
-          <article><span class="step-number">04</span><h2>Vis hva elevene ønsker</h2><p>Vi håper stemmene kan gjøre det tydeligere hvilke forslag elevene ønsker at ledelsen vurderer. Dette er selvølgelig bare forslag, for å gjøre det lettere for ledelsen å vite hvilke forslag som er seriøse. Din stemme er ingen garanti for at forslaget realiseres.</p></article>
+          <article><span class="step-number">04</span><h2>Vis hva elevene ønsker</h2><p>Vi håper stemmene kan gjøre det tydeligere hvilke forslag elevene ønsker at ledelsen vurderer. Dette er selvfølgelig bare forslag, og stemmen din er ingen garanti for at et forslag blir gjennomført.</p></article>
         </div>
       </section>
 
       <footer class="site-footer">
         <a class="footer-home" href="#hjem" data-view-link="hjem">Hjem</a>
         <span class="footer-disclaimer">Uoffisiell elevside · Ikke tilknyttet Oslo by steinerskole</span>
-        <span class="version-label">Versjon 4.2.1(inside edit)</span>
+        <span class="version-label">Versjon 5</span>
       </footer>
     </main>
-    <script type="module" src="app.js?v=4.1"></script>
+    <script type="module" src="app.js?v=5"></script>
   </body>
 </html>

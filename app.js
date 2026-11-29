@@ -19,7 +19,17 @@ const formMessage = document.querySelector('#form-message');
 const submitButton = document.querySelector('#submit-button');
 const successPanel = document.querySelector('#success-panel');
 const sortSelect = document.querySelector('#sort-select');
+const completedToggle = document.querySelector('#completed-toggle');
+const completedToggleLabel = document.querySelector('#completed-toggle-label');
+const ideasTitleText = document.querySelector('#ideas-title-text');
+const emptyTitle = document.querySelector('#empty-title');
+const emptyDescription = document.querySelector('#empty-description');
+const emptyCta = document.querySelector('#empty-cta');
 let allIdeas = [];
+let completedIdeas = [];
+let showingCompleted = false;
+let completedLoadError = false;
+let voteUnsubs = new Map();
 let db;
 let auth;
 let currentUser;
@@ -41,8 +51,9 @@ function niceDate(value){
   return new Intl.DateTimeFormat('no-NO',{day:'numeric',month:'short'}).format(date);
 }
 function render(){
-  const sorted=[...allIdeas];
-  sorted.sort(sortSelect.value==='newest'?(a,b)=>b.createdAt-a.createdAt:(a,b)=>(b.upVotes-b.downVotes)-(a.upVotes-a.downVotes));
+  const visibleIdeas = showingCompleted ? completedIdeas : allIdeas;
+  const sorted=[...visibleIdeas];
+  sorted.sort(showingCompleted || sortSelect.value==='newest'?(a,b)=>b.createdAt-a.createdAt:(a,b)=>(b.upVotes-b.downVotes)-(a.upVotes-a.downVotes));
   grid.innerHTML='';
   sorted.forEach(idea=>{
     const card=document.createElement('article');card.className='idea-card-item';
@@ -50,15 +61,41 @@ function render(){
     const desc=document.createElement('p');desc.textContent=idea.description;
     const foot=document.createElement('div');foot.className='idea-card-foot';
     const date=document.createElement('span');date.className='idea-date';date.textContent=niceDate(idea.createdAt);
-    const votes=document.createElement('div');votes.className='vote-group';
-    const up=document.createElement('button');up.className=`vote-button${idea.myVote==='up'?' voted':''}`;up.type='button';up.setAttribute('aria-label',`Stem opp, ${idea.upVotes} stemmer`);up.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg><span>${idea.upVotes}</span>`;
-    const down=document.createElement('button');down.className=`vote-button down-vote${idea.myVote==='down'?' voted':''}`;down.type='button';down.setAttribute('aria-label',`Stem ned, ${idea.downVotes} stemmer`);down.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg><span>${idea.downVotes}</span>`;
-    up.addEventListener('click',()=>castVote(idea.id,'up'));
-    down.addEventListener('click',()=>castVote(idea.id,'down'));
-    votes.append(up,down);foot.append(date,votes);card.append(title,desc,foot);grid.append(card);
+    foot.append(date);
+    if(showingCompleted){
+      card.classList.add('completed-card');
+      const badge=document.createElement('span');badge.className='completed-badge';badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Gjennomført</span>';
+      card.append(badge,title,desc,foot);
+    }else{
+      const votes=document.createElement('div');votes.className='vote-group';
+      const up=document.createElement('button');up.className=`vote-button${idea.myVote==='up'?' voted':''}`;up.type='button';up.setAttribute('aria-label',`Stem opp, ${idea.upVotes} stemmer`);up.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg><span>${idea.upVotes}</span>`;
+      const down=document.createElement('button');down.className=`vote-button down-vote${idea.myVote==='down'?' voted':''}`;down.type='button';down.setAttribute('aria-label',`Stem ned, ${idea.downVotes} stemmer`);down.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg><span>${idea.downVotes}</span>`;
+      up.addEventListener('click',()=>{pulseVote(up);castVote(idea.id,'up');});
+      down.addEventListener('click',()=>{pulseVote(down);castVote(idea.id,'down');});
+      votes.append(up,down);foot.append(votes);card.append(title,desc,foot);
+    }
+    grid.append(card);
   });
   emptyState.hidden=sorted.length!==0;
-  countLabel.textContent=`${allIdeas.length} ${allIdeas.length===1?'idé':'ideer'}`;
+  const count=visibleIdeas.length;
+  countLabel.textContent=`${count} ${count===1?'idé':'ideer'}`;
+  ideasTitleText.textContent=showingCompleted?'Gjennomførte ideer':'Se alle ideer';
+  completedToggleLabel.textContent=showingCompleted?'Alle ideer':'Gjennomførte';
+  completedToggle.setAttribute('aria-pressed',String(showingCompleted));
+  emptyTitle.textContent=showingCompleted?'Ingen gjennomførte ideer ennå':'Ingen godkjente ideer ennå';
+  emptyDescription.textContent=showingCompleted?'Ideer vises her når de er gjennomført.':'Du kan sende inn det første forslaget.';
+  emptyCta.hidden=showingCompleted;
+  if(showingCompleted){
+    loadNote.textContent=completedLoadError?'Kan ikke hente gjennomførte ideer. Firebase-reglene må oppdateres.':'Oppdateres automatisk når forslag markeres som gjennomført.';
+  }else if(db){
+    loadNote.textContent='Oppdateres automatisk når nye godkjente ideer og stemmer kommer inn.';
+  }
+}
+function pulseVote(button){
+  button.classList.remove('vote-feedback');
+  void button.offsetWidth;
+  button.classList.add('vote-feedback');
+  button.addEventListener('animationend',()=>button.classList.remove('vote-feedback'),{once:true});
 }
 function showMessage(text,error=false){formMessage.textContent=text;formMessage.classList.toggle('error',error);}
 
@@ -100,9 +137,9 @@ async function castVote(id,direction){
 }
 
 function subscribeToIdeas(){
-  const q=query(collection(db,'proposals'),where('status','==','approved'));
-  const voteUnsubs=new Map();
-  onSnapshot(q,snapshot=>{
+  const approvedQuery=query(collection(db,'proposals'),where('status','==','approved'));
+  const completedQuery=query(collection(db,'proposals'),where('status','==','completed'));
+  onSnapshot(approvedQuery,snapshot=>{
     const visibleIds=new Set(snapshot.docs.map(item=>item.id));
     for(const [id,unsubscribe] of voteUnsubs){if(!visibleIds.has(id)){unsubscribe();voteUnsubs.delete(id);}}
     allIdeas=snapshot.docs.map(item=>{
@@ -121,8 +158,16 @@ function subscribeToIdeas(){
       });
       voteUnsubs.set(item.id,unsubscribe);
     });
-    loadNote.textContent='Oppdateres automatisk når nye godkjente ideer og stemmer kommer inn.';render();
+    render();
   },error=>{console.error(error);loadNote.textContent='Klarte ikke hente ideene. Kontroller Firebase-oppsettet.';});
+  onSnapshot(completedQuery,snapshot=>{
+    completedLoadError=false;
+    completedIdeas=snapshot.docs.map(item=>{
+      const data=item.data();
+      return {id:item.id,title:data.title,description:data.description,createdAt:data.createdAt?.toDate?.()||Date.now()};
+    });
+    render();
+  },error=>{console.error(error);completedLoadError=true;render();});
 }
 
 form.addEventListener('submit',async event=>{
@@ -137,6 +182,11 @@ form.addEventListener('submit',async event=>{
   submitButton.disabled=false;submitButton.textContent='Send inn forslag';
 });
 sortSelect.addEventListener('change',render);
+completedToggle.addEventListener('click',()=>{
+  showingCompleted=!showingCompleted;
+  if(showingCompleted) sortSelect.value='newest';
+  render();
+});
 
 if(isConfigured()){
   try{
