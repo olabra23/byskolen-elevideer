@@ -139,7 +139,7 @@ body.is-home .main-nav, body.is-home .footer-home { display: none; }
   .steps { gap: 17px; }
 }
 @media (max-width: 680px) {
-  .topbar { position: sticky; display: block; min-height: auto; padding: 11px 5% 0; }
+  .topbar { position: sticky; display: block; min-height: auto; padding: calc(11px + env(safe-area-inset-top)) 5% 0; }
   .brand-group { min-height: 35px; justify-content: flex-start; gap: 9px; }
   .brand { gap: 8px; font-size: 14px; }
   .brand-mark { width: 7px; height: 23px; }
